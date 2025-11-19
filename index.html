@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ЛР11 - Language Learning</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+    color: #333;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 800px;
+    background-color: rgba(255, 255, 255, 0.95);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    padding: 30px;
+    margin-top: 20px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+h1 {
+    color: #2c3e50;
+    margin-bottom: 10px;
+    font-size: 2.5rem;
+}
+
+.subtitle {
+    color: #7f8c8d;
+    font-size: 1.2rem;
+}
+
+.stats-container {
+    display: flex;
+    justify-content: space-between;
+    background: linear-gradient(to right, #3498db, #2ecc71);
+    color: white;
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.stat {
+    text-align: center;
+    flex: 1;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+.card-container {
+    perspective: 1000px;
+    margin-bottom: 30px;
+    height: 250px;
+}
+
+.card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.8s;
+    cursor: pointer;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.card-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    border-radius: 15px;
+}
+
+.card-front {
+    background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+    color: #333;
+}
+
+.card-back {
+    background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+    color: #333;
+    transform: rotateY(180deg);
+}
+
+.word {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.translation {
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.input-container {
+    margin-bottom: 25px;
+}
+
+.input-field {
+    width: 100%;
+    padding: 15px;
+    font-size: 1.2rem;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    transition: border-color 0.3s;
+}
+
+.input-field:focus {
+    border-color: #3498db;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+}
+
+.input-field.correct {
+    border-color: #2ecc71;
+    background-color: rgba(46, 204, 113, 0.1);
+}
+
+.input-field.incorrect {
+    border-color: #e74c3c;
+    background-color: rgba(231, 76, 60, 0.1);
+}
+
+.button-container {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.btn {
+    flex: 1;
+    padding: 15px;
+    font-size: 1.1rem;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn-primary {
+    background: linear-gradient(to right, #3498db, #2980b9);
+    color: white;
+}
+
+.btn-secondary {
+    background: linear-gradient(to right, #95a5a6, #7f8c8d);
+    color: white;
+}
+
+.btn-success {
+    background: linear-gradient(to right, #2ecc71, #27ae60);
+    color: white;
+}
+
+.btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.result-message {
+    margin-top: 15px;
+    padding: 10px;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: bold;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.result-correct {
+    background-color: rgba(46, 204, 113, 0.2);
+    color: #27ae60;
+    border: 1px solid #2ecc71;
+}
+
+.result-incorrect {
+    background-color: rgba(231, 76, 60, 0.2);
+    color: #c0392b;
+    border: 1px solid #e74c3c;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background-color: white;
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+    max-width: 500px;
+    width: 90%;
+    text-align: center;
+    animation: modalAppear 0.5s ease-out;
+}
+
+@keyframes modalAppear {
+    from {
+        opacity: 0;
+        transform: translateY(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal h2 {
+    color: #2c3e50;
+    margin-bottom: 20px;
+    font-size: 2rem;
+}
+
+.level {
+    font-size: 3rem;
+    font-weight: bold;
+    margin: 20px 0;
+    color: #3498db;
+}
+
+.progress-container {
+    margin: 25px 0;
+}
+
+.progress-bar {
+    height: 20px;
+    background-color: #ecf0f1;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress {
+    height: 100%;
+    background: linear-gradient(to right, #2ecc71, #3498db);
+    border-radius: 10px;
+    transition: width 0.5s ease-in-out;
+}
+
+.result-stats {
+    display: flex;
+    justify-content: space-around;
+    margin: 25px 0;
+}
+
+.result-stat {
+    text-align: center;
+}
+
+.result-value {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #2c3e50;
+}
+
+.result-label {
+    color: #7f8c8d;
+    font-size: 0.9rem;
+}
+
+.hint {
+    color: #7f8c8d;
+    font-size: 0.9rem;
+    margin-top: 10px;
+    text-align: center;
+}
+
+@media (max-width: 768px) {
+    .container {
+        padding: 20px;
+    }
+    
+    h1 {
+        font-size: 2rem;
+    }
+    
+    .word {
+        font-size: 2rem;
+    }
+    
+    .translation {
+        font-size: 1.3rem;
+    }
+    
+    .button-container {
+        flex-direction: column;
+    }
+    
+    .stats-container {
+        flex-direction: column;
+        gap: 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    .card-container {
+        height: 200px;
+    }
+    
+    .word {
+        font-size: 1.7rem;
+    }
+    
+    .translation {
+        font-size: 1.1rem;
+    }
+    
+    .btn {
+        padding: 12px;
+        font-size: 1rem;
+    }
+}
+</style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Language Learning</h1>
+            <p class="subtitle">Покращіть свої знання іноземної мови</p>
+        </header>
+        
+        <div class="stats-container">
+            <div class="stat">
+                <div class="stat-value" id="current-step">1/10</div>
+                <div class="stat-label">Поточний крок</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="correct-count">0</div>
+                <div class="stat-label">Вірні відповіді</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="incorrect-count">0</div>
+                <div class="stat-label">Невірні відповіді</div>
+            </div>
+        </div>
+        
+        <div class="card-container">
+            <div class="card">
+                <div class="card-face card-front">
+                    <div class="word" id="current-word">Hello</div>
+                    <p>Введіть переклад та натисніть "Перевірити"</p>
+                </div>
+                <div class="card-face card-back">
+                    <div class="word" id="current-word-back">Hello</div>
+                    <div class="translation" id="current-translation">Привіт</div>
+                    <div class="result-message" id="result-message"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="input-container">
+            <input type="text" class="input-field" id="translation-input" placeholder="Введіть переклад...">
+            <div class="result-message" id="inline-result-message"></div>
+            <p class="hint">Введіть переклад слова та натисніть "Перевірити"</p>
+        </div>
+        
+        <div class="button-container">
+            <button class="btn btn-secondary" id="skip-btn">
+                <i class="fas fa-forward"></i> Пропустити
+            </button>
+            <button class="btn btn-primary" id="check-btn">
+                <i class="fas fa-check"></i> Перевірити
+            </button>
+            <button class="btn btn-success" id="finish-btn">
+                <i class="fas fa-flag-checkered"></i> Завершити
+            </button>
+        </div>
+    </div>
+    
+    <div class="modal" id="result-modal">
+        <div class="modal-content">
+            <h2>Ваш рівень знань</h2>
+            <div class="level" id="knowledge-level">Початківець</div>
+            
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress" id="knowledge-progress" style="width: 30%;"></div>
+                </div>
+            </div>
+            
+            <div class="result-stats">
+                <div class="result-stat">
+                    <div class="result-value" id="total-correct">0</div>
+                    <div class="result-label">Вірних відповідей</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-value" id="total-incorrect">0</div>
+                    <div class="result-label">Невірних відповідей</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-value" id="success-rate">0%</div>
+                    <div class="result-label">Успішність</div>
+                </div>
+            </div>
+            
+            <button class="btn btn-primary" id="restart-btn">
+                <i class="fas fa-redo"></i> Почати знову
+            </button>
+        </div>
+    </div>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script>
+$(document).ready(function() {
+    const wordDictionary = [
+        { word: "Hello", translation: "Привіт" },
+        { word: "Goodbye", translation: "До побачення" },
+        { word: "Thank you", translation: "Дякую" },
+        { word: "Please", translation: "Будь ласка" },
+        { word: "Yes", translation: "Так" },
+        { word: "No", translation: "Ні" },
+        { word: "Water", translation: "Вода" },
+        { word: "Food", translation: "Їжа" },
+        { word: "House", translation: "Будинок" },
+        { word: "Car", translation: "Автомобіль" },
+        { word: "Book", translation: "Книга" },
+        { word: "Friend", translation: "Друг" },
+        { word: "Family", translation: "Сім'я" },
+        { word: "Time", translation: "Час" },
+        { word: "Day", translation: "День" }
+    ];
+
+    let currentWords = [];
+    let currentIndex = 0;
+    let correctAnswers = 0;
+    let incorrectAnswers = 0;
+    let isCardFlipped = false;
+    
+    function initGame() {
+        currentWords = [...wordDictionary]
+            .sort(() => 0.5 - Math.random())
+            .slice(0, 10);
+        
+        currentIndex = 0;
+        correctAnswers = 0;
+        incorrectAnswers = 0;
+        isCardFlipped = false;
+        
+        updateStats();
+        showCurrentWord();
+
+        $("#translation-input").val("").removeClass("correct incorrect");
+        $("#result-message").text("");
+        $("#inline-result-message").text("").removeClass("result-correct result-incorrect");
+        $(".card").removeClass("flipped");
+    }
+
+    function showCurrentWord() {
+        $("#current-word").text(currentWords[currentIndex].word);
+        $("#current-word-back").text(currentWords[currentIndex].word);
+        $("#current-translation").text(currentWords[currentIndex].translation);
+        $("#current-step").text(`${currentIndex + 1}/${currentWords.length}`);
+    }
+
+    function updateStats() {
+        $("#correct-count").text(correctAnswers);
+        $("#incorrect-count").text(incorrectAnswers);
+    }
+    
+    function checkAnswer() {
+        if (isCardFlipped) {
+            nextWord();
+            return;
+        }
+        
+        const userTranslation = $("#translation-input").val().trim().toLowerCase();
+        const correctTranslation = currentWords[currentIndex].translation.toLowerCase();
+        
+        if (userTranslation === "") {
+            alert("Будь ласка, введіть переклад!");
+            return;
+        }
+        
+
+        if (userTranslation === correctTranslation) {
+            correctAnswers++;
+            $("#translation-input").addClass("correct").removeClass("incorrect");
+            $("#result-message").html("<i class='fas fa-check-circle'></i> Вірно!").addClass("result-correct").removeClass("result-incorrect");
+            $("#inline-result-message").html("<i class='fas fa-check-circle'></i> Вірно!").addClass("result-correct").removeClass("result-incorrect");
+        } else {
+            incorrectAnswers++;
+            $("#translation-input").addClass("incorrect").removeClass("correct");
+            $("#result-message").html(`<i class='fas fa-times-circle'></i> Не вірно! Правильно: ${currentWords[currentIndex].translation}`).addClass("result-incorrect").removeClass("result-correct");
+            $("#inline-result-message").html(`<i class='fas fa-times-circle'></i> Не вірно!`).addClass("result-incorrect").removeClass("result-correct");
+        }
+        
+        updateStats();
+        
+        $(".card").addClass("flipped");
+        isCardFlipped = true;
+
+        $("#check-btn").html('<i class="fas fa-forward"></i> Далі');
+    }
+    
+    function nextWord() {
+        currentIndex++;
+        isCardFlipped = false;
+        
+        $("#check-btn").html('<i class="fas fa-check"></i> Перевірити');
+        
+        if (currentIndex < currentWords.length) {
+            showCurrentWord();
+            $("#translation-input").val("").removeClass("correct incorrect");
+            $("#result-message").text("").removeClass("result-correct result-incorrect");
+            $("#inline-result-message").text("").removeClass("result-correct result-incorrect");
+            $(".card").removeClass("flipped");
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        const totalWords = currentWords.length;
+        const successRate = Math.round((correctAnswers / totalWords) * 100);
+        
+        $("#total-correct").text(correctAnswers);
+        $("#total-incorrect").text(incorrectAnswers);
+        $("#success-rate").text(`${successRate}%`);
+
+        let knowledgeLevel, progressWidth;
+        if (successRate >= 90) {
+            knowledgeLevel = "Експерт";
+            progressWidth = "100%";
+        } else if (successRate >= 70) {
+            knowledgeLevel = "Просунутий";
+            progressWidth = "80%";
+        } else if (successRate >= 50) {
+            knowledgeLevel = "Середній";
+            progressWidth = "60%";
+        } else if (successRate >= 30) {
+            knowledgeLevel = "Початківець";
+            progressWidth = "40%";
+        } else {
+            knowledgeLevel = "Новачок";
+            progressWidth = "20%";
+        }
+        
+        $("#knowledge-level").text(knowledgeLevel);
+        $("#knowledge-progress").css("width", progressWidth);
+
+        $("#result-modal").fadeIn(300);
+    }
+    
+    $(".card").click(function() {
+        if (isCardFlipped) {
+            nextWord();
+        }
+    });
+    
+    $("#check-btn").click(function() {
+        checkAnswer();
+    });
+    
+    $("#skip-btn").click(function() {
+        if (!isCardFlipped) {
+            incorrectAnswers++;
+            updateStats();
+        }
+        nextWord();
+    });
+    
+    $("#finish-btn").click(function() {
+        showResults();
+    });
+    
+    $("#restart-btn").click(function() {
+        $("#result-modal").fadeOut(300);
+        initGame();
+    });
+    
+    $("#translation-input").keypress(function(e) {
+        if (e.which === 13) {
+            checkAnswer();
+        }
+    });
+    
+    initGame();
+});
+    </script>
+</body>
+</html>
